@@ -1,22 +1,46 @@
-## importamos flask
 from flask import Flask
-app=Flask(__name__)
+from flask_cors import CORS
+import numpy as np
 
-## definimos la ruta principal
+app = Flask(__name__)
+CORS(app)
+
 @app.route("/")
-def HolaFlask():
-    return "<h1>¡Hola Flask!</h1> <hr>"
+def inicio():
+    return "Hola desde el servidor Flask"
 
-## definimos una segunda ruta
-@app.route("/ruta2")
-def ruta2():
-    return "<strong> estamos en la segunda ruta </strong> <hr>"
+@app.route('/notas/<n1>/<n2>/<n3>')
+def notas(n1, n2, n3):
+    n1 = float(n1)
+    n2 = float(n2)
+    n3 = float(n3)
+    promedio = (n1 * 0.30) + (n2 * 0.30) + (n3 * 0.40)
+    return "El promedio es: " + str(promedio)
 
-## definimos una tercera ruta
-@app.route("/ruta3")
-def ruta3():
-    return "<em> estamos en la tercera ruta </em> <hr>"
+@app.route('/edades/<edad>')
+def edades(edad):
+    edad = int(edad)
+    if edad < 18:
+        mensaje = "Menor de edad"
+    elif edad >= 18 and edad < 60:
+        mensaje = "Adulto"
+    else:
+        mensaje = "Adulto mayor"
+    return mensaje
 
-if __name__=='__main__':
-    ## el valor true indica que la app se deja en modo debug
+@app.route('/arreglos/<valores>/<col>/<fil>')
+def arreglos(valores, col, fil):
+    valores = int(valores)
+    col = int(col)
+    fil = int(fil)
+
+    vector = np.random.randint(valores, size=col)
+    matriz = np.random.randint(valores, size=(col, fil))
+
+    return (
+        "Vector generado: " + str(vector) +
+        "<br>Matriz generada:<br>" + str(matriz)
+    )
+
+if __name__ == "__main__":
     app.run(debug=True)
